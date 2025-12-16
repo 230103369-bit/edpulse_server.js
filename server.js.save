@@ -1,0 +1,90 @@
+const express = require('express');
+const cors = require('cors');
+const bodyParser = require('body-parser');
+const path = require('path');
+const fs = require('fs');
+
+const app = express();
+const PORT = 3000;
+
+// Разрешаем Flutter и браузеру делать запросы
+app.use(cors());
+app.use(bodyParser.json());
+
+// Лог всех запросов
+app.use((req, res, next) => {
+  console.log('Request URL:', req.url);
+  next();
+});
+
+// Статика для картинок
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
+
+// Видео через поток (чтобы большие файлы точно отдались)
+app.get('/videos/:name', (req, res) => {
+  const videoPath = path.join(process.cwd(), 'videos', req.params.name);
+  
+  fs.access(videoPath, fs.constants.R_OK, (err) => {
+    if (err) return res.status(404).send('Файл не найден');
+    res.sendFile(videoPath, (err) => {
+      if (err) console.log('Ошибка sendFile:', err);
+    });
+  });
+});
+
+// Тестовый логин
+const users = [
+  { username: 'test', password: '1234', token: 'abcd1234' }
+];
+
+app.post('/login', (req, res) => {
+  const { username, password } = req.body;
+  const user = users.find(u => u.username === username && u.password === password);
+  if (user) res.json({ token: user.token });
+  else res.status(401).json({ error: 'Неверный логин или пароль' });
+});
+
+// Курсы
+app.get('/courses', (req, res) => {
+  const auth = req.headers['authorization'];
+  if (!auth || !auth.startsWith('Bearer ')) return res.status(401).json({ error: 'Нет токена' });
+  const token = auth.split(' ')[1];
+  if (!users.find(u => u.token === token)) return res.status(401).json({ error: 'Неверный токен' });
+
+  const courses = [
+    {
+      id: "1",
+      title: "Основы программирования",
+      description: "Курс с примерами и видео для новичков",
+      imageUrl: `http://10.38.35.71:3000/uploads/course_1.jpg`,
+      rating: 4.8,
+      studentCount: 120,
+      videos: [
+        `http://10.38.35.71:3000/videos/1.mp4`,
+        `http://10.38.35.71:3000/videos/2.mp4`
+      ],
+      reviews: [
+        { userName: "Алишер", text: "Отличный курс!", rating: 5.0, date: new Date(), profileImageUrl: null }
+      ]
+    }
+  ];
+
+  res.json(courses);
+});
+
+// Запуск сервера
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running at http://10.38.35.71:${PORT}`);
+})      reviews: [
+        { userName: "Алишер", text: "Отличный курс!", rating: 5.0, date: new Date(), profileImageUrl: null }
+      ]
+    }
+  ];
+
+  res.json(courses);
+});
+
+// Запуск сервера
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Server running at http://10.38.35.71:${PORT}`);
+});

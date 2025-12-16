@@ -1,0 +1,10 @@
+node_modules/
+.DS_Store
+*.log
+.env
+
+# Large video files (too big for GitHub)
+videos/*.mp4
+videos_compressed/*.mp4
+hls/**/*.ts
+hls/**/*.m3u8
